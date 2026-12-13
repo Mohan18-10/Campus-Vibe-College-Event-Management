@@ -63,16 +63,16 @@ CAMPUS<span>VIBE</span>
 <nav class="side-nav">
 <a href="index.php"><span>◈</span> Overview</a>
 <a class="active" href="events.php"><span>▦</span> Explore Events</a>
-<a href="login.php"><span>▤</span> My Registrations</a>
-<a href="#calendar"><span>▦</span> Calendar</a>
+<a href="student/my-registrations.php"><span>▤</span> My Registrations</a>
+<a href="calendar.php"><span>▦</span> Calendar</a>
 </nav>
 
 <div class="side-label">PERSONAL</div>
 
 <nav class="side-nav">
-<a href="#notifications"><span>♧</span> Notifications</a>
-<a href="login.php"><span>◎</span> My Profile</a>
-<a href="#settings"><span>⚙</span> Settings</a>
+<a href="notifications.php"><span>♧</span> Notifications</a>
+<a href="student/profile.php"><span>◎</span> My Profile</a>
+<a href="settings.php"><span>⚙</span> Settings</a>
 </nav>
 
 <div class="sidebar-bottom">
