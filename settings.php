@@ -1,44 +1,43 @@
 
 <?php
 session_start();
-require_once __DIR__ . "/config/database.php";
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: login.php");
-    exit;
-}
-
-$userId = (int) $_SESSION['user_id'];
+$isStudent = isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'student';
 $message = "";
 $error = "";
 
-$stmt = $conn->prepare("SELECT name, email, phone FROM users WHERE id = ?");
-$stmt->bind_param("i", $userId);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+if ($isStudent) {
+    require_once __DIR__ . "/config/database.php";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $currentPassword = $_POST['current_password'] ?? '';
-    $newPassword = $_POST['new_password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
-
-    $stmt = $conn->prepare("SELECT password FROM users WHERE id = ?");
+    $userId = (int) $_SESSION['user_id'];
+    $stmt = $conn->prepare("SELECT name, email, phone FROM users WHERE id = ?");
     $stmt->bind_param("i", $userId);
     $stmt->execute();
-    $storedPassword = $stmt->get_result()->fetch_assoc()['password'] ?? null;
+    $user = $stmt->get_result()->fetch_assoc();
 
-    if (!$storedPassword || !password_verify($currentPassword, $storedPassword)) {
-        $error = "Current password is incorrect.";
-    } elseif (strlen($newPassword) < 8) {
-        $error = "New password must be at least 8 characters.";
-    } elseif ($newPassword !== $confirmPassword) {
-        $error = "New passwords do not match.";
-    } else {
-        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-        $stmt->bind_param("si", $hashedPassword, $userId);
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $currentPassword = $_POST['current_password'] ?? '';
+        $newPassword = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+
+        $stmt = $conn->prepare("SELECT password FROM users WHERE id = ?");
+        $stmt->bind_param("i", $userId);
         $stmt->execute();
-        $message = "Password changed successfully!";
+        $storedPassword = $stmt->get_result()->fetch_assoc()['password'] ?? null;
+
+        if (!$storedPassword || !password_verify($currentPassword, $storedPassword)) {
+            $error = "Current password is incorrect.";
+        } elseif (strlen($newPassword) < 8) {
+            $error = "New password must be at least 8 characters.";
+        } elseif ($newPassword !== $confirmPassword) {
+            $error = "New passwords do not match.";
+        } else {
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+            $stmt->bind_param("si", $hashedPassword, $userId);
+            $stmt->execute();
+            $message = "Password changed successfully!";
+        }
     }
 }
 ?>
@@ -107,6 +106,15 @@ label { color: #d9d9e8; }
 <h1>Settings</h1>
 <p>Manage your Campus Vibe account.</p>
 
+<?php if (!$isStudent): ?>
+<div class="settings-card">
+    <h2>Sign in required</h2>
+    <p>Sign in with a student account to view account details and change your password.</p>
+    <a class="back-link" href="login.php">Sign in</a>
+    <span> · </span>
+    <a class="back-link" href="register.php">Create an account</a>
+</div>
+<?php else: ?>
 <div class="settings-card">
     <h2>Account Details</h2>
     <p><strong>Name:</strong> <?= htmlspecialchars($user['name'] ?? '') ?></p>
@@ -145,6 +153,7 @@ label { color: #d9d9e8; }
     <p>Want to leave your account?</p>
     <a href="logout.php" style="color:#ff8585;">Logout →</a>
 </div>
+<?php endif; ?>
 
 </div>
 </body>

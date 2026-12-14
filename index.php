@@ -55,9 +55,9 @@ $demoEvents = [
         <div class="side-label">PERSONAL</div>
 
         <nav class="side-nav">
-           <a href="notifications.php"><span>♧</span> Notifications</a>
-            <a href="student/profile.php"><span>○</span> My Profile</a>
-           <a href="settings.php"><span>⚙</span> Settings</a>
+           <a href="./notifications.php"><span>♧</span> Notifications</a>
+            <a href="./student/profile.php"><span>○</span> My Profile</a>
+           <a href="./settings.php"><span>⚙</span> Settings</a>
         </nav>
 
         <div class="sidebar-bottom">
